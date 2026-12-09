@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f5f7fb">
+  <title>Daily Balance | Finance Tracker</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#" aria-label="Daily Balance home">
+        <span class="brand-mark" aria-hidden="true">DB</span>
+        <span><strong>dailybalance</strong><small>PERSONAL FINANCE</small></span>
+      </a>
+      <div class="nav-label">WORKSPACE</div>
+      <nav class="navigation" aria-label="Main navigation">
+        <a class="nav-item active" href="#dashboard"><span aria-hidden="true">▦</span> Dashboard</a>
+        <a class="nav-item" href="#transactions"><span aria-hidden="true">⇄</span> Transactions</a>
+        <a class="nav-item" href="#reports"><span aria-hidden="true">▤</span> Reports</a>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="privacy-note"><span class="privacy-icon" aria-hidden="true">♧</span><strong>Your data stays yours</strong><p>All information is saved privately in this browser.</p></div>
+        <button class="text-button" id="resetDataButton" type="button">Reset account data</button>
+      </div>
+    </aside>
+
+    <section class="main-content" id="dashboard">
+      <header class="topbar">
+        <div>
+          <div class="eyebrow">YOUR FINANCES, AT A GLANCE</div>
+          <h1>Daily overview</h1>
+        </div>
+        <div class="topbar-actions">
+          <label class="date-picker">
+            <span class="sr-only">Choose a date</span>
+            <span aria-hidden="true">▦</span>
+            <input id="selectedDate" type="date">
+          </label>
+          <span class="avatar" aria-label="Personal account">Y</span>
+        </div>
+      </header>
+
+      <div class="content">
+        <section class="welcome-row">
+          <div><h2 id="dateHeading">Today</h2><p id="dateSubheading">Your daily financial snapshot</p></div>
+          <button class="button button-primary" id="closeDayButton" type="button"><span aria-hidden="true">✓</span> Close this day</button>
+        </section>
+
+        <section class="initial-balance-setup hidden" id="initialBalanceSetup">
+          <div class="setup-copy"><strong>Set your opening balance</strong><span>The opening balance and all dashboard balances are maintained in Indian Rupees (INR).</span></div>
+          <form class="initial-balance-form" id="setupForm">
+            <label class="sr-only" for="initialBalance">Starting balance</label>
+            <div class="amount-input setup-amount"><span>₹</span><input id="initialBalance" type="number" min="0" step="0.01" placeholder="Enter starting amount in INR" required></div>
+            <button class="button button-primary" type="submit">Set opening balance</button>
+          </form>
+        </section>
+
+        <section class="summary-grid" aria-label="Daily balance summary">
+          <article class="summary-card opening-card">
+            <div class="card-top"><span class="card-icon">◷</span><span class="card-caption">OPENING BALANCE (INR)</span><button class="opening-edit-button" id="editOpeningBalanceButton" type="button" aria-label="Edit opening balance in INR">✎ Edit</button></div>
+            <div class="amount" id="openingBalance">—</div>
+            <form class="opening-balance-editor hidden" id="openingBalanceForm">
+              <div class="amount-input"><span>₹</span><input id="openingBalanceInput" type="number" min="0" step="0.01" aria-label="Opening balance amount in INR" required></div>
+              <button class="button button-primary" type="submit">Save</button>
+              <button class="button button-quiet" id="cancelOpeningBalanceEdit" type="button">Cancel</button>
+            </form>
+            <div class="card-foot" id="openingBalanceFoot">Carried forward from the previous day</div>
+          </article>
+          <article class="summary-card credit-card">
+            <div class="card-top"><span class="card-icon">↙</span><span class="card-caption">TOTAL CREDIT (INR)</span></div>
+            <div class="amount" id="totalCredit">—</div><div class="card-foot"><span class="positive">↑</span> Money received</div>
+          </article>
+          <article class="summary-card debit-card">
+            <div class="card-top"><span class="card-icon">↗</span><span class="card-caption">TOTAL DEBIT (INR)</span></div>
+            <div class="amount" id="totalDebit">—</div><div class="card-foot"><span class="negative">↓</span> Money spent or withdrawn</div>
+          </article>
+          <article class="summary-card available-card">
+            <div class="card-top"><span class="card-icon">◈</span><span class="card-caption">AVAILABLE BALANCE (INR)</span></div>
+            <div class="amount" id="availableBalance">—</div><div class="card-foot" id="availableFoot">Your current balance</div>
+          </article>
+        </section>
+
+        <section class="balance-banner" aria-label="Closing balance">
+          <div class="banner-icon" aria-hidden="true">◉</div>
+          <div class="banner-copy"><strong>Closing balance (INR)</strong><span id="closingNote">Your projected end-of-day balance</span></div>
+          <div class="banner-amount" id="closingBalance">—</div>
+          <span class="status-pill" id="dayStatus">OPEN</span>
+        </section>
+
+        <section class="workspace-grid" id="transactions">
+          <article class="panel transaction-panel">
+            <div class="panel-heading">
+              <div><h3 id="formTitle">Add a transaction</h3><p>Choose Credit or Debit, enter the details, then add it to your history</p></div>
+            </div>
+            <form id="transactionForm">
+              <label class="field-label" for="transactionCountry">Country / Currency</label>
+              <select class="text-input currency-select" id="transactionCountry" required>
+                <option value="">Select a country and currency</option>
+              </select>
+              <p class="currency-hint" id="currencyHint">Select a country first. Foreign transactions use a current exchange rate and keep their original amount.</p>
+              <div class="type-toggle" role="group" aria-label="Transaction type">
+                <button class="type-option selected" data-type="credit" type="button" aria-pressed="true"><span>↙</span> Credit</button>
+                <button class="type-option" data-type="debit" type="button" aria-pressed="false"><span>↗</span> Debit</button>
+              </div>
+              <label class="field-label" for="description">Description</label>
+              <input class="text-input" id="description" type="text" maxlength="100" placeholder="e.g. Monthly salary" required>
+              <label class="field-label" for="transactionDate">Transaction date</label>
+              <input class="text-input" id="transactionDate" type="date" required>
+              <div class="form-row">
+                <div><label class="field-label" for="amount">Amount (<span id="transactionCurrencyLabel">currency</span>)</label><div class="amount-input"><span id="transactionCurrencySymbol">¤</span><input id="amount" type="number" min="0.01" step="0.01" placeholder="0.00" required></div></div>
+                <div><label class="field-label" for="transactionTime">Time</label><input class="text-input" id="transactionTime" type="time" required></div>
+              </div>
+              <div class="form-actions"><button class="button button-primary full-button" id="saveTransactionButton" type="submit">Add transaction</button><button class="button button-quiet hidden" id="cancelEditButton" type="button">Cancel</button></div>
+              <p class="form-hint" id="formHint">The transaction will be added to the selected date.</p>
+              <p class="currency-hint" id="exchangeRateHint" aria-live="polite"></p>
+            </form>
+            <div class="closed-day-notice hidden" id="closedDayNotice">
+              <p>This day is closed, so transaction entry is locked.</p>
+              <button class="button button-secondary full-button" id="reopenForTransactionsButton" type="button">Reopen day to add transactions</button>
+            </div>
+          </article>
+
+          <article class="panel history-panel">
+            <div class="panel-heading history-heading">
+              <div><h3>Transaction history</h3><p id="historyDateLabel">Activity for the selected date</p></div>
+              <div class="history-controls">
+                <select id="historyDateFilter" aria-label="Filter transaction history by date">
+                  <option value="selected">Selected date</option>
+                  <option value="all">All dates</option>
+                </select>
+                <select id="historySort" aria-label="Sort transactions by date">
+                  <option value="newest">Newest first</option>
+                  <option value="oldest">Oldest first</option>
+                </select>
+                <span class="transaction-count" id="transactionCount">0 transactions</span>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>TRANSACTION</th><th>DATE</th><th>TIME</th><th>TYPE</th><th>COUNTRY</th><th class="align-right">AMOUNT</th><th><span class="sr-only">Actions</span></th></tr></thead>
+                <tbody id="transactionRows"></tbody>
+              </table>
+              <div class="empty-state" id="emptyState"><span aria-hidden="true">▤</span><strong>No transactions yet</strong><p>Add a credit or debit to start your daily record.</p></div>
+            </div>
+          </article>
+        </section>
+
+        <section class="panel reports-panel" id="reports">
+          <div class="panel-heading report-heading">
+            <div><h3>Daily transaction summary</h3><p>All opening, credit, debit, and closing amounts are shown in INR equivalents.</p></div>
+            <div class="report-actions"><select id="reportPeriod" aria-label="Summary period"><option value="week">Last 7 days</option><option value="month">This month</option></select><button class="button button-secondary" id="exportButton" type="button"><span aria-hidden="true">↓</span> Export CSV</button></div>
+          </div>
+          <div class="report-stats">
+            <div><span>PERIOD CREDIT (INR)</span><strong class="positive" id="periodCredit">₹0.00</strong></div>
+            <div><span>PERIOD DEBIT (INR)</span><strong class="negative" id="periodDebit">₹0.00</strong></div>
+            <div><span>TRANSACTIONS</span><strong id="periodCount">0</strong></div>
+          </div>
+          <div class="table-wrap report-table-wrap">
+            <table>
+              <thead><tr><th>DATE</th><th>OPENING (INR)</th><th>CREDIT (INR)</th><th>DEBIT (INR)</th><th class="align-right">CLOSING (INR)</th></tr></thead>
+              <tbody id="reportRows"></tbody>
+            </table>
+            <div class="empty-report hidden" id="emptyReport">No activity in this period yet.</div>
+          </div>
+        </section>
+        <footer class="footer-note">A clearer picture of your day, one transaction at a time.</footer>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script>
+    (function () {
+      "use strict";
+      // Flow: load saved data, register UI events, then initialize the form and render the dashboard.
+      // Event handlers validate changes, update in-memory data, save it, and refresh the affected views.
+      const STORAGE_KEY = "dailyBalanceData.v1";
+      const SCHEMA_VERSION = 3;
+      const countries = [
+        ["India", "INR"], ["United States", "USD"], ["United Kingdom", "GBP"], ["Eurozone", "EUR"],
+        ["Bangladesh", "BDT"], ["Australia", "AUD"], ["Canada", "CAD"], ["China", "CNY"],
+        ["Japan", "JPY"], ["Singapore", "SGD"], ["United Arab Emirates", "AED"], ["Saudi Arabia", "SAR"],
+        ["Switzerland", "CHF"], ["New Zealand", "NZD"], ["South Africa", "ZAR"], ["Pakistan", "PKR"],
+        ["Sri Lanka", "LKR"], ["Nepal", "NPR"], ["Malaysia", "MYR"], ["Thailand", "THB"],
+        ["Indonesia", "IDR"], ["Philippines", "PHP"], ["Vietnam", "VND"], ["South Korea", "KRW"],
+        ["Turkey", "TRY"], ["Israel", "ILS"], ["Mexico", "MXN"], ["Brazil", "BRL"],
+        ["Argentina", "ARS"], ["Chile", "CLP"], ["Colombia", "COP"], ["Peru", "PEN"],
+        ["Nigeria", "NGN"], ["Kenya", "KES"], ["Egypt", "EGP"], ["Ghana", "GHS"],
+        ["Morocco", "MAD"], ["Botswana", "BWP"], ["Uganda", "UGX"], ["Tanzania", "TZS"],
+        ["Qatar", "QAR"], ["Kuwait", "KWD"], ["Bahrain", "BHD"], ["Oman", "OMR"],
+        ["Jordan", "JOD"], ["Iraq", "IQD"], ["Russia", "RUB"], ["Ukraine", "UAH"],
+        ["Poland", "PLN"], ["Czechia", "CZK"], ["Hungary", "HUF"], ["Romania", "RON"],
+        ["Sweden", "SEK"], ["Norway", "NOK"], ["Denmark", "DKK"], ["Iceland", "ISK"],
+        ["Taiwan", "TWD"], ["Hong Kong", "HKD"], ["Cambodia", "KHR"], ["Myanmar", "MMK"],
+        ["Afghanistan", "AFN"], ["Algeria", "DZD"], ["Angola", "AOA"], ["Azerbaijan", "AZN"],
+        ["Ethiopia", "ETB"], ["Georgia", "GEL"], ["Kazakhstan", "KZT"], ["Mauritius", "MUR"],
+        ["Mongolia", "MNT"], ["Mozambique", "MZN"], ["Paraguay", "PYG"], ["Serbia", "RSD"],
+        ["Tunisia", "TND"], ["Uzbekistan", "UZS"]
+      ];
+      const currencyLocales = { INR: "en-IN", USD: "en-US", EUR: "en-IE", GBP: "en-GB", BDT: "en-BD", JPY: "ja-JP", CNY: "zh-CN" };
+      const currencySymbols = { INR: "₹", USD: "$", EUR: "€", GBP: "£", BDT: "৳", AUD: "A$", CAD: "C$", JPY: "¥", CNY: "¥", SGD: "S$", AED: "د.إ", SAR: "ر.س" };
+      const $ = (id) => document.getElementById(id);
+      const today = localDateString(new Date());
+      let legacySavedData = null;
+      let migrationError = false;
+      let data = loadData();
+      let selectedType = "credit";
+      let editingId = null;
+      let editingDate = null;
+      let editingOpeningBalance = false;
+      let toastTimer;
+
+      function localDateString(date) {
+        return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, "0"), String(date.getDate()).padStart(2, "0")].join("-");
+      }
+      // Storage helpers load, validate, and normalize current or legacy browser data.
+      function loadData() {
+        try {
+          const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+          if (!saved || typeof saved !== "object") return emptyData();
+          if (saved.schemaVersion === SCHEMA_VERSION && saved.days && typeof saved.days === "object") {
+            return normalizeCurrentData(saved);
+          }
+          if (saved.days && typeof saved.days === "object" &&
+              (saved.initialBalance === null || Number.isFinite(saved.initialBalance) ||
+               (saved.initialBalances && typeof saved.initialBalances === "object"))) {
+            legacySavedData = saved;
+          } else {
+            migrationError = true;
+            showToast("Saved data has an unsupported format and was left unchanged. Reset the account to start again.", true);
+          }
+        } catch (error) {
+          console.error("Could not read saved balance data.", error);
+          migrationError = true;
+          showToast("Saved data could not be read. You can reset the account to start again.", true);
+        }
+        return emptyData();
+      }
+      function emptyData() {
+        return { schemaVersion: SCHEMA_VERSION, initialBalance: null, days: {}, selectedCountry: "" };
+      }
+      function isCurrencyCode(code) {
+        return typeof code === "string" && /^[A-Z]{3}$/.test(code);
+      }
+      function normalizeCurrentData(saved) {
+        const normalized = emptyData();
+        normalized.initialBalance = Number.isFinite(saved.initialBalance) ? saved.initialBalance : null;
+        normalized.selectedCountry = countries.some((item) => item[0] === saved.selectedCountry) ? saved.selectedCountry : "";
+        Object.keys(saved.days).forEach((date) => {
+          const sourceDay = saved.days[date] || {};
+          const day = { transactions: [], closed: Boolean(sourceDay.closed), closingBalance: Number.isFinite(sourceDay.closingBalance) ? sourceDay.closingBalance : null };
+          if (Number.isFinite(sourceDay.openingBalance)) day.openingBalance = sourceDay.openingBalance;
+          (Array.isArray(sourceDay.transactions) ? sourceDay.transactions : []).forEach((source) => {
+            const amount = Number(source.amount);
+            const rate = Number(source.exchangeRateToINR);
+            const amountINR = Number(source.amountINR);
+            if (!Number.isFinite(amount) || amount <= 0 || !isCurrencyCode(source.currencyCode) ||
+                !Number.isFinite(rate) || rate <= 0 || !Number.isFinite(amountINR) ||
+                (source.type !== "credit" && source.type !== "debit")) return;
+            day.transactions.push(Object.assign({}, source, {
+              id: String(source.id || Date.now().toString(36) + Math.random().toString(36).slice(2, 8)),
+              description: String(source.description || ""),
+              date,
+              time: /^\d{2}:\d{2}$/.test(source.time) ? source.time : "00:00",
+              country: String(source.country || countryForCurrency(source.currencyCode)),
+              amount,
+              currencyCode: source.currencyCode,
+              exchangeRateToINR: rate,
+              amountINR,
+              exchangeRateDate: String(source.exchangeRateDate || "Previously stored")
+            }));
+          });
+          normalized.days[date] = day;
+        });
+        return normalized;
+      }
+      // Currency helpers preserve native transaction amounts and provide their INR conversion rate.
+      function roundAmount(amount) {
+        return Math.round((amount + Number.EPSILON) * 100) / 100;
+      }
+      function countryForCurrency(code) {
+        const match = countries.find((item) => item[1] === code);
+        return match ? match[0] : code;
+      }
+      function currencyForCountry(country) {
+        const match = countries.find((item) => item[0] === country);
+        return match ? match[1] : "";
+      }
+      function currencySymbol(code) {
+        if (currencySymbols[code]) return currencySymbols[code];
+        try {
+          const parts = new Intl.NumberFormat("en", { style: "currency", currency: code }).formatToParts(0);
+          const symbol = parts.find((part) => part.type === "currency");
+          return symbol ? symbol.value : code;
+        } catch (error) {
+          return code;
+        }
+      }
+      function formatCurrency(amount, code) {
+        const currencyCode = code || "INR";
+        const locale = currencyLocales[currencyCode] || "en-US";
+        return new Intl.NumberFormat(locale, { style: "currency", currency: currencyCode, minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Number(amount));
+      }
+      async function fetchRateToINR(code) {
+        if (code === "INR") return { rate: 1, date: localDateString(new Date()), source: "INR base" };
+        const response = await fetch("https://open.er-api.com/v6/latest/" + encodeURIComponent(code), { cache: "no-store" });
+        if (!response.ok) throw new Error("Exchange-rate service returned HTTP " + response.status + ".");
+        const result = await response.json();
+        const rate = result && result.result === "success" && result.rates ? Number(result.rates.INR) : NaN;
+        if (!Number.isFinite(rate) || rate <= 0) throw new Error("Exchange-rate service did not return a valid INR rate for " + code + ".");
+        const updatedAt = result.time_last_update_utc ? new Date(result.time_last_update_utc) : new Date();
+        return { rate, date: Number.isNaN(updatedAt.getTime()) ? localDateString(new Date()) : updatedAt.toISOString().slice(0, 10), source: "open.er-api.com" };
+      }
+      async function fetchRatesToINR(codesToFetch) {
+        const response = await fetch("https://open.er-api.com/v6/latest/INR", { cache: "no-store" });
+        if (!response.ok) throw new Error("Exchange-rate service returned HTTP " + response.status + ".");
+        const result = await response.json();
+        if (!result || result.result !== "success" || !result.rates) throw new Error("Exchange-rate service returned an invalid INR-based rate table.");
+        const updatedAt = result.time_last_update_utc ? new Date(result.time_last_update_utc) : new Date();
+        const date = Number.isNaN(updatedAt.getTime()) ? localDateString(new Date()) : updatedAt.toISOString().slice(0, 10);
+        const rates = {};
+        codesToFetch.forEach((code) => {
+          const unitsPerINR = Number(result.rates[code]);
+          if (!Number.isFinite(unitsPerINR) || unitsPerINR <= 0) throw new Error("Exchange-rate service did not return a valid INR rate for " + code + ".");
+          rates[code] = { rate: 1 / unitsPerINR, date, source: "open.er-api.com" };
+        });
+        return rates;
+      }
+      function setMigrationLocked(locked) {
+        document.querySelectorAll(".main-content input, .main-content select, .main-content button").forEach((element) => {
+          if (element.id !== "resetDataButton") element.disabled = locked;
+        });
+      }
+      // Legacy records are converted to the current single-INR-balance schema before rendering.
+      async function migrateLegacyData(saved) {
+        const result = emptyData();
+        const sourceDays = saved.days && typeof saved.days === "object" ? saved.days : {};
+        const dates = Object.keys(sourceDays).sort();
+        const perCurrency = saved.balanceSchemaVersion === 2 && saved.initialBalances && typeof saved.initialBalances === "object";
+        const baseCurrencyData = saved.amountBaseCurrency === "INR";
+        const accountCurrency = isCurrencyCode(saved.currencyCode) ? saved.currencyCode : "INR";
+        const codes = new Set(["INR"]);
+        if (perCurrency) {
+          Object.keys(saved.initialBalances).forEach((code) => { if (isCurrencyCode(code)) codes.add(code); });
+          dates.forEach((date) => {
+            const sourceDay = sourceDays[date] || {};
+            (sourceDay.transactions || []).forEach((transaction) => {
+              if (isCurrencyCode(transaction.currencyCode)) codes.add(transaction.currencyCode);
+            });
+            [sourceDay.openingBalances, sourceDay.closingBalances].forEach((balances) => {
+              if (balances && typeof balances === "object") Object.keys(balances).forEach((code) => {
+                if (isCurrencyCode(code)) codes.add(code);
+              });
+            });
+          });
+        } else {
+          codes.add(accountCurrency);
+          dates.forEach((date) => (sourceDays[date].transactions || []).forEach((transaction) => {
+            if (isCurrencyCode(transaction.currencyCode)) codes.add(transaction.currencyCode);
+          }));
+        }
+        const rates = { INR: { rate: 1, date: "INR base", source: "INR base" } };
+        if (baseCurrencyData) {
+          codes.forEach((code) => {
+            if (code === "INR") return;
+            const unitsPerINR = saved.currencyRates && Number(saved.currencyRates[code]);
+            if (Number.isFinite(unitsPerINR) && unitsPerINR > 0) {
+              rates[code] = { rate: 1 / unitsPerINR, date: "Previously stored rate", source: "Previously stored rate" };
+              return;
+            }
+            for (const date of dates) {
+              const transactions = sourceDays[date] && sourceDays[date].transactions;
+              const transaction = Array.isArray(transactions) && transactions.find((item) => item.currencyCode === code && Number(item.exchangeRateToINR) > 0);
+              if (transaction) {
+                rates[code] = { rate: Number(transaction.exchangeRateToINR), date: String(transaction.exchangeRateDate || "Previously stored rate"), source: "Previously stored rate" };
+                break;
+              }
+            }
+          });
+        }
+        const missingCodes = Array.from(codes).filter((code) => code !== "INR" && !rates[code]);
+        if (missingCodes.length) Object.assign(rates, await fetchRatesToINR(missingCodes));
+        result.selectedCountry = countries.some((item) => item[0] === saved.selectedCountry) ? saved.selectedCountry : countryForCurrency(accountCurrency);
+        if (perCurrency) {
+          const openingByCode = saved.initialBalances || {};
+          result.initialBalance = Object.keys(openingByCode).length ? roundAmount(Object.keys(openingByCode).reduce((sum, code) => {
+            const amount = Number(openingByCode[code]);
+            return sum + (Number.isFinite(amount) && rates[code] ? amount * rates[code].rate : 0);
+          }, 0)) : null;
+          let previousByCode = Object.assign({}, openingByCode);
+          dates.forEach((date) => {
+            const sourceDay = sourceDays[date] || {};
+            const sourceOpening = sourceDay.openingBalances && typeof sourceDay.openingBalances === "object" ? sourceDay.openingBalances : previousByCode;
+            const day = { transactions: [], closed: Boolean(sourceDay.closed), closingBalance: null };
+            const nativeOpening = {};
+            codes.forEach((code) => {
+              const value = Number(sourceOpening[code] !== undefined ? sourceOpening[code] : previousByCode[code] || 0);
+              nativeOpening[code] = Number.isFinite(value) ? value : 0;
+            });
+            day.openingBalance = roundAmount(Array.from(codes).reduce((sum, code) => sum + nativeOpening[code] * rates[code].rate, 0));
+            (Array.isArray(sourceDay.transactions) ? sourceDay.transactions : []).forEach((source) => {
+              const code = isCurrencyCode(source.currencyCode) ? source.currencyCode : "INR";
+              const amount = Number(source.amount);
+              if (!rates[code] || !Number.isFinite(amount) || amount <= 0 || (source.type !== "credit" && source.type !== "debit")) return;
+              const storedRate = Number(source.exchangeRateToINR);
+              const storedAmountINR = Number(source.amountINR);
+              const hasStoredINR = Number.isFinite(storedAmountINR) && storedAmountINR > 0 && Number.isFinite(storedRate) && storedRate > 0;
+              const transactionRate = hasStoredINR ? storedRate : rates[code].rate;
+              day.transactions.push(Object.assign({}, source, {
+                id: String(source.id || Date.now().toString(36) + Math.random().toString(36).slice(2, 8)),
+                description: String(source.description || ""),
+                date,
+                time: /^\d{2}:\d{2}$/.test(source.time) ? source.time : "00:00",
+                country: String(source.country || countryForCurrency(code)),
+                amount,
+                currencyCode: code,
+                exchangeRateToINR: transactionRate,
+                amountINR: hasStoredINR ? roundAmount(storedAmountINR) : roundAmount(amount * transactionRate),
+                exchangeRateDate: String(source.exchangeRateDate || (hasStoredINR ? "Previously stored rate" : rates[code].date))
+              }));
+            });
+            const nativeClosing = Object.assign({}, nativeOpening);
+            day.transactions.forEach((transaction) => {
+              nativeClosing[transaction.currencyCode] += transaction.type === "credit" ? transaction.amount : -transaction.amount;
+            });
+            if (day.closed) {
+              day.closingBalance = roundAmount(day.openingBalance + day.transactions.reduce((sum, item) => sum + (item.type === "credit" ? item.amountINR : -item.amountINR), 0));
+              Object.keys(sourceDay.closingBalances || {}).forEach((code) => {
+                const amount = Number(sourceDay.closingBalances[code]);
+                if (Number.isFinite(amount) && rates[code]) nativeClosing[code] = amount;
+              });
+            }
+            previousByCode = nativeClosing;
+            result.days[date] = day;
+          });
+        } else if (baseCurrencyData) {
+          result.initialBalance = Number.isFinite(saved.initialBalance) ? saved.initialBalance : null;
+          dates.forEach((date) => {
+            const sourceDay = sourceDays[date] || {};
+            const day = { transactions: [], closed: Boolean(sourceDay.closed), closingBalance: null };
+            if (Number.isFinite(sourceDay.openingBalance)) day.openingBalance = sourceDay.openingBalance;
+            (Array.isArray(sourceDay.transactions) ? sourceDay.transactions : []).forEach((source) => {
+              const code = isCurrencyCode(source.currencyCode) ? source.currencyCode : accountCurrency;
+              const amountINR = Number(source.amountINR !== undefined ? source.amountINR : source.amount);
+              if (!Number.isFinite(amountINR) || amountINR <= 0 || !rates[code] || (source.type !== "credit" && source.type !== "debit")) return;
+              const nativeAmount = Number(source.amount);
+              const storedRate = Number(source.exchangeRateToINR);
+              const rate = Number.isFinite(storedRate) && storedRate > 0 ? storedRate : rates[code].rate;
+              const hasOriginalAmount = source.originalAmount !== undefined || source.amountINR !== undefined;
+              const originalAmount = Number(source.originalAmount !== undefined ? source.originalAmount : source.amount);
+              day.transactions.push(Object.assign({}, source, {
+                id: String(source.id || Date.now().toString(36) + Math.random().toString(36).slice(2, 8)),
+                description: String(source.description || ""),
+                date,
+                time: /^\d{2}:\d{2}$/.test(source.time) ? source.time : "00:00",
+                country: String(source.country || countryForCurrency(code)),
+                amount: hasOriginalAmount && Number.isFinite(originalAmount) && originalAmount > 0
+                  ? originalAmount
+                  : Number.isFinite(nativeAmount) && code === "INR" ? nativeAmount : roundAmount(amountINR / rate),
+                currencyCode: code,
+                exchangeRateToINR: rate,
+                amountINR: roundAmount(amountINR),
+                exchangeRateDate: String(source.exchangeRateDate || rates[code].date)
+              }));
+            });
+            if (day.closed && Number.isFinite(sourceDay.closingBalance)) day.closingBalance = sourceDay.closingBalance;
+            result.days[date] = day;
+          });
+        } else {
+          const accountRate = rates[accountCurrency].rate;
+          result.initialBalance = Number.isFinite(saved.initialBalance) ? roundAmount(saved.initialBalance * accountRate) : null;
+          let previousClose = result.initialBalance || 0;
+          dates.forEach((date) => {
+            const sourceDay = sourceDays[date] || {};
+            const day = { transactions: [], closed: Boolean(sourceDay.closed), closingBalance: null };
+            day.openingBalance = Number.isFinite(sourceDay.openingBalance) ? roundAmount(sourceDay.openingBalance * accountRate) : previousClose;
+            (Array.isArray(sourceDay.transactions) ? sourceDay.transactions : []).forEach((source) => {
+              const amount = Number(source.amount);
+              if (!Number.isFinite(amount) || amount <= 0 || (source.type !== "credit" && source.type !== "debit")) return;
+              day.transactions.push(Object.assign({}, source, {
+                id: String(source.id || Date.now().toString(36) + Math.random().toString(36).slice(2, 8)),
+                description: String(source.description || ""),
+                date,
+                time: /^\d{2}:\d{2}$/.test(source.time) ? source.time : "00:00",
+                country: countryForCurrency(accountCurrency),
+                amount,
+                currencyCode: accountCurrency,
+                exchangeRateToINR: accountRate,
+                amountINR: roundAmount(amount * accountRate),
+                exchangeRateDate: rates[accountCurrency].date
+              }));
+            });
+            const sums = day.transactions.reduce((total, transaction) => {
+              total += transaction.type === "credit" ? transaction.amountINR : -transaction.amountINR;
+              return total;
+            }, 0);
+            if (day.closed) day.closingBalance = roundAmount(day.openingBalance + sums);
+            previousClose = roundAmount(day.openingBalance + sums);
+            result.days[date] = day;
+          });
+        }
+        return result;
+      }
+      function renderCurrencyControls() {
+        const country = $("transactionCountry").value;
+        const code = currencyForCountry(country);
+        const symbol = code ? currencySymbol(code) : "¤";
+        $("transactionCurrencySymbol").textContent = symbol;
+        $("transactionCurrencyLabel").textContent = code || "Currency";
+        $("amount").disabled = !code || getDay(selected()).closed || migrationError;
+        $("exchangeRateHint").textContent = !code ? "Choose a country/currency to begin." : code === "INR" ? "This transaction will be recorded directly in INR." : "The live " + code + " → INR rate is fetched when you save.";
+      }
+      // Persistence and balance helpers calculate daily totals and carry each closing balance forward.
+      function saveData() {
+        try {
+          if (migrationError || legacySavedData) return false;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+          return true;
+        }
+        catch (error) { console.error("Could not save balance data.", error); showToast("Could not save your changes in this browser.", true); return false; }
+      }
+      function getDay(date) {
+        if (!data.days[date]) data.days[date] = { transactions: [], closed: false, closingBalance: null };
+        if (!Array.isArray(data.days[date].transactions)) data.days[date].transactions = [];
+        return data.days[date];
+      }
+      function totals(day) {
+        return day.transactions.reduce((result, transaction) => {
+          if (transaction.type === "credit") result.credit += Number(transaction.amountINR);
+          else result.debit += Number(transaction.amountINR);
+          return result;
+        }, { credit: 0, debit: 0 });
+      }
+      function balanceBefore(date) {
+        const earlierDates = Object.keys(data.days).filter((key) => key < date).sort();
+        if (!earlierDates.length) return data.initialBalance || 0;
+        const previousDate = earlierDates[earlierDates.length - 1];
+        return calculatedClosingBalance(previousDate);
+      }
+      function calculatedClosingBalance(date) {
+        const day = data.days[date];
+        if (day.closed && Number.isFinite(day.closingBalance)) return day.closingBalance;
+        const sums = totals(day);
+        const opening = Number.isFinite(day.openingBalance) ? day.openingBalance : balanceBefore(date);
+        return roundAmount(opening + sums.credit - sums.debit);
+      }
+      function daySummary(date) {
+        const day = getDay(date);
+        const sums = totals(day);
+        const opening = Number.isFinite(day.openingBalance) ? day.openingBalance : balanceBefore(date);
+        const available = roundAmount(opening + sums.credit - sums.debit);
+        return { day, opening, credit: sums.credit, debit: sums.debit, available, closing: day.closed ? day.closingBalance : available };
+      }
+      function formatDate(date, options) {
+        return new Date(date + "T12:00:00").toLocaleDateString("en-IN", options || { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+      }
+      function formatTransactionDate(value) {
+        const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value || ""));
+        if (!match) return "—";
+        const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+        const month = Number(match[2]);
+        return month >= 1 && month <= 12 ? match[3] + "-" + months[month - 1] + "-" + match[1] : "—";
+      }
+      function isValidDateString(value) {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+        const date = new Date(value + "T12:00:00");
+        return !Number.isNaN(date.getTime()) && localDateString(date) === value;
+      }
+      function selected() { return $("selectedDate").value || today; }
+      function showToast(message, isError) {
+        const toast = $("toast");
+        toast.textContent = message;
+        toast.classList.toggle("error", Boolean(isError));
+        toast.classList.add("visible");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove("visible"), 3000);
+      }
+      // Form helpers keep transaction controls in sync with edit mode and the selected day's status.
+      function setFormLocked(locked) {
+        ["transactionCountry", "description", "transactionDate", "amount", "transactionTime"].forEach((id) => { $(id).disabled = locked; });
+        document.querySelectorAll(".type-option").forEach((button) => { button.disabled = locked; });
+        $("saveTransactionButton").disabled = locked;
+        $("saveTransactionButton").textContent = locked ? "Day is closed" : (editingId ? "Save changes" : "Add transaction");
+        $("formHint").textContent = locked ? "Reopen this day to add or edit transactions." : (data.initialBalance === null ? "Add a description and amount. Set an opening balance above to calculate your available balance." : "The transaction will be saved on the chosen date.");
+        renderCurrencyControls();
+      }
+      function resetForm() {
+        editingId = null;
+        editingDate = null;
+        $("transactionForm").reset();
+        $("transactionDate").value = selected();
+        $("transactionTime").value = new Date().toTimeString().slice(0, 5);
+        $("closedDayNotice").classList.toggle("hidden", !getDay(selected()).closed);
+        $("formTitle").textContent = "Add a transaction";
+        $("saveTransactionButton").textContent = "Add transaction";
+        $("cancelEditButton").classList.add("hidden");
+        setType("credit");
+        setFormLocked(getDay(selected()).closed);
+        renderCurrencyControls();
+      }
+      function cancelOpeningBalanceEdit() {
+        editingOpeningBalance = false;
+        $("openingBalanceForm").classList.add("hidden");
+        $("openingBalance").classList.remove("hidden");
+        $("closeDayButton").disabled = data.initialBalance === null;
+      }
+      function reopenClosedDay(date, day) {
+        const laterClosedDay = Object.keys(data.days).some((key) => key > date && data.days[key].closed);
+        if (laterClosedDay) {
+          showToast("Reopen later closed days first to keep the balance history consistent.", true);
+          return false;
+        }
+        const authorization = prompt("To authorize reopening " + formatDate(date, { day: "numeric", month: "long", year: "numeric" }) + ", type REOPEN.");
+        if (authorization !== "REOPEN") {
+          showToast("Reopening cancelled. Enter REOPEN exactly to authorize changes.", true);
+          return false;
+        }
+        const previousClosingBalance = day.closingBalance;
+        day.closed = false;
+        day.closingBalance = null;
+        if (saveData() === false) {
+          day.closed = true;
+          day.closingBalance = previousClosingBalance;
+          return false;
+        }
+        return true;
+      }
+      function beginOpeningBalanceEdit() {
+        const date = selected();
+        const day = getDay(date);
+        if (data.initialBalance === null) {
+          showToast("Enter your starting balance first.", true);
+          return;
+        }
+        if (day.closed && Object.keys(data.days).some((key) => key > date && data.days[key].closed)) {
+          showToast("Reopen later closed days first to keep the balance history consistent.", true);
+          return;
+        }
+        editingOpeningBalance = true;
+        $("openingBalanceInput").value = daySummary(date).opening.toFixed(2);
+        $("openingBalance").classList.add("hidden");
+        $("openingBalanceForm").classList.remove("hidden");
+        $("closeDayButton").disabled = true;
+        $("openingBalanceInput").focus();
+        render();
+        $("openingBalanceInput").focus();
+      }
+      function setType(type) {
+        selectedType = type;
+        document.querySelectorAll(".type-option").forEach((button) => {
+          const isSelected = button.dataset.type === type;
+          button.classList.toggle("selected", isSelected);
+          button.setAttribute("aria-pressed", String(isSelected));
+        });
+      }
+      // Rendering derives the selected day's INR summary, then refreshes history and report views.
+      function render() {
+        renderCurrencyControls();
+        const date = selected();
+        const summary = daySummary(date);
+        const isToday = date === today;
+        $("dateHeading").textContent = isToday ? "Today" : formatDate(date, { weekday: "long", day: "numeric", month: "long" });
+        $("dateSubheading").textContent = formatDate(date);
+        $("historyDateLabel").textContent = isToday ? "Activity for today" : "Activity for " + formatDate(date, { day: "numeric", month: "long", year: "numeric" });
+        const isConfigured = data.initialBalance !== null;
+        $("initialBalanceSetup").classList.toggle("hidden", isConfigured);
+        $("openingBalance").textContent = isConfigured ? formatCurrency(summary.opening) : "—";
+        $("editOpeningBalanceButton").disabled = !isConfigured;
+        $("editOpeningBalanceButton").title = summary.day.closed ? "Edit the opening balance and recalculate this day's saved closing balance" : "Edit this day's opening balance";
+        $("openingBalanceFoot").textContent = summary.day.closed ? "Editing also recalculates the saved closing balance" : (Number.isFinite(summary.day.openingBalance) ? "Manually adjusted for this day" : "Carried forward from the previous day");
+        $("totalCredit").textContent = formatCurrency(summary.credit);
+        $("totalDebit").textContent = formatCurrency(summary.debit);
+        $("availableBalance").textContent = isConfigured ? formatCurrency(summary.available) : "—";
+        $("closingBalance").textContent = isConfigured ? formatCurrency(summary.closing) : "—";
+        $("closingNote").textContent = summary.day.closed ? "Final balance saved for this day" : "Your projected end-of-day balance";
+        $("dayStatus").textContent = summary.day.closed ? "CLOSED" : "OPEN";
+        $("dayStatus").classList.toggle("closed", summary.day.closed);
+        $("closeDayButton").textContent = summary.day.closed ? "↻ Reopen this day" : "✓ Close this day";
+        $("closeDayButton").classList.toggle("button-secondary", summary.day.closed);
+        $("closeDayButton").classList.toggle("button-primary", !summary.day.closed);
+        $("closeDayButton").disabled = !isConfigured || editingOpeningBalance;
+        $("closedDayNotice").classList.toggle("hidden", !summary.day.closed);
+        $("availableFoot").textContent = summary.day.closed ? "Final balance for this day" : "Your current balance";
+        renderTransactions();
+        renderReport();
+        if (!editingId) setFormLocked(summary.day.closed);
+      }
+      // History and report renderers build their tables from the saved daily transaction records.
+      function renderTransactions() {
+        const rows = $("transactionRows");
+        rows.replaceChildren();
+        const filter = $("historyDateFilter").value || "selected";
+        const direction = $("historySort").value === "oldest" ? 1 : -1;
+        const transactions = [];
+        Object.keys(data.days).forEach((date) => {
+          if (filter === "selected" && date !== selected()) return;
+          const day = data.days[date];
+          (Array.isArray(day.transactions) ? day.transactions : []).forEach((transaction) => {
+            transactions.push({ transaction, date: transaction.date || date, day });
+          });
+        });
+        transactions.sort((a, b) => direction * (a.date.localeCompare(b.date) ||
+          a.transaction.time.localeCompare(b.transaction.time) ||
+          a.transaction.id.localeCompare(b.transaction.id)));
+        $("historyDateLabel").textContent = filter === "all" ? "Activity across all saved dates" :
+          (selected() === today ? "Activity for today" : "Activity for " + formatDate(selected(), { day: "numeric", month: "long", year: "numeric" }));
+        $("transactionCount").textContent = transactions.length + (transactions.length === 1 ? " transaction" : " transactions");
+        $("emptyState").classList.toggle("hidden", transactions.length > 0);
+        transactions.forEach(({ transaction, date, day }) => {
+          const row = document.createElement("tr");
+          const details = document.createElement("td");
+          const title = document.createElement("span");
+          title.className = "transaction-title";
+          title.textContent = transaction.description;
+          const sub = document.createElement("span");
+          sub.className = "transaction-sub";
+          sub.textContent = transaction.type === "credit" ? "Money received" : "Money spent";
+          details.append(title, sub);
+          const transactionDate = document.createElement("td");
+          transactionDate.className = "muted-cell transaction-date";
+          transactionDate.textContent = formatTransactionDate(date);
+          const time = document.createElement("td");
+          time.className = "muted-cell";
+          time.textContent = formatTime(transaction.time);
+          const type = document.createElement("td");
+          const badge = document.createElement("span");
+          badge.className = "type-badge " + transaction.type;
+          badge.textContent = transaction.type === "credit" ? "Credit" : "Debit";
+          type.append(badge);
+          const country = document.createElement("td");
+          country.textContent = transaction.country || countryForCurrency(transaction.currencyCode);
+          const amount = document.createElement("td");
+          amount.className = "align-right transaction-amount " + transaction.type;
+          const nativeAmount = document.createElement("span");
+          nativeAmount.textContent = (transaction.type === "credit" ? "+" : "−") + formatCurrency(Number(transaction.amount), transaction.currencyCode) + " (" + transaction.currencyCode + ")";
+          amount.append(nativeAmount);
+          if (transaction.currencyCode !== "INR") {
+            const equivalent = document.createElement("span");
+            equivalent.className = "transaction-sub";
+            equivalent.textContent = formatCurrency(Number(transaction.amountINR), "INR") + " at " + Number(transaction.exchangeRateToINR).toFixed(4) + " INR/" + transaction.currencyCode;
+            amount.append(equivalent);
+          }
+          const actions = document.createElement("td");
+          actions.className = "row-actions";
+          if (!day.closed) {
+            const edit = document.createElement("button");
+            edit.className = "icon-button";
+            edit.type = "button";
+            edit.title = "Edit " + transaction.description;
+            edit.setAttribute("aria-label", edit.title);
+            edit.textContent = "✎";
+            edit.addEventListener("click", () => beginEdit(transaction, date));
+            const remove = document.createElement("button");
+            remove.className = "icon-button danger-action";
+            remove.type = "button";
+            remove.title = "Delete " + transaction.description;
+            remove.setAttribute("aria-label", remove.title);
+            remove.textContent = "×";
+            remove.addEventListener("click", () => deleteTransaction(transaction.id, date));
+            actions.append(edit, remove);
+          }
+          row.append(details, transactionDate, time, type, country, amount, actions);
+          rows.append(row);
+        });
+      }
+      function formatTime(value) {
+        const parts = value.split(":");
+        const date = new Date();
+        date.setHours(Number(parts[0]), Number(parts[1]), 0, 0);
+        return date.toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" });
+      }
+      function beginEdit(transaction, date) {
+        editingId = transaction.id;
+        editingDate = date;
+        $("transactionDate").value = transaction.date || date;
+        $("transactionCountry").value = countries.some((item) => item[0] === transaction.country && item[1] === transaction.currencyCode)
+          ? transaction.country
+          : countryForCurrency(transaction.currencyCode);
+        $("description").value = transaction.description;
+        $("amount").value = transaction.amount;
+        $("transactionTime").value = transaction.time;
+        setType(transaction.type);
+        $("formTitle").textContent = "Edit transaction";
+        $("saveTransactionButton").textContent = "Save changes";
+        $("cancelEditButton").classList.remove("hidden");
+        $("closedDayNotice").classList.add("hidden");
+        setFormLocked(false);
+        renderCurrencyControls();
+        $("description").focus();
+      }
+      function deleteTransaction(id, date) {
+        if (!confirm("Delete this transaction? The daily balance will be recalculated.")) return;
+        const day = getDay(date);
+        const previousTransactions = day.transactions;
+        day.transactions = day.transactions.filter((item) => item.id !== id);
+        if (saveData() === false) {
+          day.transactions = previousTransactions;
+          return;
+        }
+        render();
+        showToast("Transaction deleted.");
+      }
+      function renderReport() {
+        const date = selected();
+        const period = $("reportPeriod").value;
+        const end = new Date(date + "T12:00:00");
+        let start;
+        if (period === "month") start = new Date(end.getFullYear(), end.getMonth(), 1);
+        else { start = new Date(end); start.setDate(start.getDate() - 6); }
+        const startString = localDateString(start);
+        const endString = localDateString(end);
+        const dates = Object.keys(data.days).filter((key) => key >= startString && key <= endString).sort().reverse();
+        const reportRows = $("reportRows");
+        reportRows.replaceChildren();
+        let credit = 0, debit = 0, count = 0;
+        dates.forEach((key) => {
+          const summary = daySummary(key);
+          credit += summary.credit; debit += summary.debit; count += summary.day.transactions.length;
+          const row = document.createElement("tr");
+          [formatDate(key, { day: "numeric", month: "short", year: "numeric" }), formatCurrency(summary.opening), formatCurrency(summary.credit), formatCurrency(summary.debit)].forEach((text, index) => {
+            const cell = document.createElement("td");
+            cell.textContent = text;
+            if (index === 2) cell.className = "positive";
+            if (index === 3) cell.className = "negative";
+            row.append(cell);
+          });
+          const closing = document.createElement("td");
+          closing.className = "align-right report-closing";
+          closing.textContent = formatCurrency(summary.closing);
+          row.append(closing);
+          reportRows.append(row);
+        });
+        $("emptyReport").classList.toggle("hidden", dates.length > 0);
+        $("periodCredit").textContent = formatCurrency(credit);
+        $("periodDebit").textContent = formatCurrency(debit);
+        $("periodCount").textContent = String(count);
+      }
+      function exportCsv() {
+        const rows = [["Date", "Time", "Description", "Type", "Country", "Original Amount", "Currency", "Exchange Rate to INR", "INR Equivalent", "Opening Balance (INR)", "Closing Balance (INR)"]];
+        Object.keys(data.days).sort().forEach((date) => {
+          const summary = daySummary(date);
+          if (!summary.day.transactions.length) rows.push([date, "", "Daily balance summary", "Summary", "", "", "", "", "", summary.opening.toFixed(2), summary.closing.toFixed(2)]);
+          summary.day.transactions.slice().sort((a, b) => a.time.localeCompare(b.time)).forEach((transaction) => {
+            rows.push([date, transaction.time, transaction.description, transaction.type, transaction.country, Number(transaction.amount).toFixed(2), transaction.currencyCode, Number(transaction.exchangeRateToINR).toFixed(6), Number(transaction.amountINR).toFixed(2), summary.opening.toFixed(2), summary.closing.toFixed(2)]);
+          });
+        });
+        const csv = rows.map((row) => row.map((value) => '"' + String(value).replace(/"/g, '""') + '"').join(",")).join("\r\n");
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8" }));
+        link.download = "daily-balance-" + selected() + ".csv";
+        link.click();
+        const downloadUrl = link.href;
+        setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000);
+      }
+
+      // Register UI events after defining the helpers they call.
+      $("selectedDate").value = today;
+      countries.forEach(([country, code]) => {
+        const option = document.createElement("option");
+        option.value = country;
+        option.textContent = country + " — " + code + " " + currencySymbol(code);
+        $("transactionCountry").append(option);
+      });
+      $("transactionCountry").addEventListener("change", () => {
+        const country = $("transactionCountry").value;
+        if (country) data.selectedCountry = country;
+        renderCurrencyControls();
+        saveData();
+      });
+      $("selectedDate").addEventListener("change", () => {
+        if (editingId) resetForm();
+        if (editingOpeningBalance) cancelOpeningBalanceEdit();
+        saveData();
+        render();
+      });
+      $("historyDateFilter").addEventListener("change", renderTransactions);
+      $("historySort").addEventListener("change", renderTransactions);
+      $("editOpeningBalanceButton").addEventListener("click", beginOpeningBalanceEdit);
+      $("cancelOpeningBalanceEdit").addEventListener("click", cancelOpeningBalanceEdit);
+      $("openingBalanceForm").addEventListener("submit", (event) => {
+        event.preventDefault();
+        const day = getDay(selected());
+        const amount = Number($("openingBalanceInput").value);
+        if (day.closed && Object.keys(data.days).some((key) => key > selected() && data.days[key].closed)) {
+          showToast("Reopen later closed days first to keep the balance history consistent.", true);
+          return;
+        }
+        if (!Number.isFinite(amount) || amount < 0) { showToast("Enter a valid opening balance.", true); return; }
+        const previousOpeningBalance = day.openingBalance;
+        const previousClosingBalance = day.closingBalance;
+        day.openingBalance = roundAmount(amount);
+        if (day.closed) {
+          const sums = totals(day);
+          day.closingBalance = roundAmount(amount + sums.credit - sums.debit);
+        }
+        if (saveData() === false) {
+          if (previousOpeningBalance === undefined) delete day.openingBalance;
+          else day.openingBalance = previousOpeningBalance;
+          day.closingBalance = previousClosingBalance;
+          return;
+        }
+        cancelOpeningBalanceEdit();
+        render();
+        showToast(day.closed ? "Opening balance updated and saved closing balance recalculated." : "Opening balance updated. Open-day balances have been recalculated.");
+      });
+      document.querySelectorAll(".type-option").forEach((button) => button.addEventListener("click", () => setType(button.dataset.type)));
+      // Add/edit flow: validate fields, fetch or reuse a rate, save native and INR amounts, then render.
+      $("transactionForm").addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const description = $("description").value.trim();
+        const amount = Number($("amount").value);
+        const time = $("transactionTime").value;
+        const transactionDate = $("transactionDate").value;
+        const country = $("transactionCountry").value;
+        const code = currencyForCountry(country);
+        if (!country || !code) { showToast("Select a country and currency for this transaction.", true); return; }
+        if (!isValidDateString(transactionDate)) { showToast("Choose a valid transaction date.", true); return; }
+        if (!description || !Number.isFinite(amount) || amount <= 0 || !time) { showToast("Enter a description, valid amount, and time.", true); return; }
+        const sourceDate = editingId ? editingDate || selected() : null;
+        const sourceDay = editingId ? getDay(sourceDate) : null;
+        const existing = editingId ? sourceDay.transactions.find((transaction) => transaction.id === editingId) : null;
+        const targetDay = getDay(transactionDate);
+        if (editingId && !existing) { showToast("This transaction could not be found. Refresh and try again.", true); return; }
+        if ((sourceDay && sourceDay.closed) || !targetDay || targetDay.closed) {
+          showToast("Reopen the transaction's day before adding or moving transactions to it.", true);
+          return;
+        }
+        const originalDate = existing ? (existing.date || sourceDate) : null;
+        if ((!existing && transactionDate !== selected()) || (existing && transactionDate !== originalDate)) {
+          const firstAffectedDate = existing && originalDate < transactionDate ? originalDate : transactionDate;
+          if (Object.keys(data.days).some((date) => date > firstAffectedDate && data.days[date].closed)) {
+            showToast("Reopen later closed days first to keep the balance history consistent.", true);
+            return;
+          }
+        }
+        const nativeAmount = roundAmount(amount);
+        const rateNeedsRefresh = !existing || existing.currencyCode !== code || existing.amount !== nativeAmount;
+        const previousSourceTransactions = sourceDay ? sourceDay.transactions.map((transaction) => Object.assign({}, transaction)) : null;
+        const previousTargetTransactions = targetDay === sourceDay ? previousSourceTransactions :
+          targetDay.transactions.map((transaction) => Object.assign({}, transaction));
+        $("saveTransactionButton").disabled = true;
+        $("saveTransactionButton").textContent = code === "INR" || !rateNeedsRefresh ? "Saving transaction…" : "Fetching exchange rate…";
+        ["transactionCountry", "description", "transactionDate", "amount", "transactionTime"].forEach((id) => { $(id).disabled = true; });
+        document.querySelectorAll(".type-option").forEach((button) => { button.disabled = true; });
+        try {
+          const rateInfo = rateNeedsRefresh
+            ? await fetchRateToINR(code)
+            : { rate: existing.exchangeRateToINR, date: existing.exchangeRateDate, source: existing.exchangeRateSource || "Previously stored rate" };
+          const transaction = {
+            id: existing ? existing.id : Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
+            description,
+            date: transactionDate,
+            amount: nativeAmount,
+            currencyCode: code,
+            country,
+            time,
+            type: selectedType,
+            exchangeRateToINR: rateInfo.rate,
+            exchangeRateDate: rateInfo.date,
+            exchangeRateSource: rateInfo.source,
+            amountINR: roundAmount(nativeAmount * rateInfo.rate)
+          };
+          if (existing && targetDay === sourceDay) Object.assign(existing, transaction);
+          else {
+            if (existing) sourceDay.transactions = sourceDay.transactions.filter((item) => item.id !== existing.id);
+            targetDay.transactions.push(transaction);
+          }
+          data.selectedCountry = country;
+          const wasEditing = Boolean(existing);
+          if (saveData() === false) {
+            if (sourceDay) sourceDay.transactions = previousSourceTransactions;
+            targetDay.transactions = previousTargetTransactions;
+            return;
+          }
+          $("selectedDate").value = transactionDate;
+          resetForm();
+          render();
+          showToast(wasEditing ? "Transaction updated." : "Transaction added.");
+        } catch (error) {
+          if (sourceDay) sourceDay.transactions = previousSourceTransactions;
+          targetDay.transactions = previousTargetTransactions;
+          console.error("Could not save transaction with the current exchange rate.", error);
+          showToast("Could not get a valid " + code + " to INR exchange rate. No transaction was saved. Check your connection and try again.", true);
+        } finally {
+          if (!migrationError) setFormLocked(getDay(editingDate || selected()).closed);
+          renderCurrencyControls();
+        }
+      });
+      $("cancelEditButton").addEventListener("click", resetForm);
+      // Closing saves the calculated balance and locks edits; reopening requires the REOPEN confirmation.
+      $("closeDayButton").addEventListener("click", () => {
+        if (editingOpeningBalance) return;
+        const date = selected();
+        const day = getDay(date);
+        if (!day.closed) {
+          const summary = daySummary(date);
+          if (!confirm("Close " + formatDate(date, { day: "numeric", month: "long", year: "numeric" }) + " with a closing balance of " + formatCurrency(summary.available) + "? Transactions will be locked until reopened.")) return;
+          day.closed = true;
+          day.closingBalance = summary.available;
+          if (saveData() === false) {
+            day.closed = false;
+            day.closingBalance = null;
+            render();
+            return;
+          }
+          render();
+          showToast("Day closed. The balance will carry forward.");
+        } else {
+          if (!reopenClosedDay(date, day)) return;
+          render();
+          showToast("Day reopened. You can now update its transactions.");
+        }
+      });
+      $("reopenForTransactionsButton").addEventListener("click", () => {
+        const date = selected();
+        const day = getDay(date);
+        if (!day.closed || !reopenClosedDay(date, day)) return;
+        render();
+        showToast("Day reopened. You can now add or edit transactions.");
+      });
+      $("reportPeriod").addEventListener("change", renderReport);
+      $("exportButton").addEventListener("click", exportCsv);
+      $("resetDataButton").addEventListener("click", () => {
+        if (!confirm("This permanently removes all balance and transaction data saved in this browser. Continue?")) return;
+        if (editingOpeningBalance) cancelOpeningBalanceEdit();
+        localStorage.removeItem(STORAGE_KEY);
+        legacySavedData = null;
+        migrationError = false;
+        data = emptyData();
+        setMigrationLocked(false);
+        $("initialBalance").value = "";
+        resetForm();
+        render();
+      });
+      $("setupForm").addEventListener("submit", (event) => {
+        event.preventDefault();
+        const amount = Number($("initialBalance").value);
+        if (!Number.isFinite(amount) || amount < 0) { showToast("Enter a valid opening balance in INR.", true); return; }
+        data.initialBalance = roundAmount(amount);
+        if (saveData() === false) {
+          data.initialBalance = null;
+          return;
+        }
+        $("initialBalance").value = "";
+        resetForm();
+        render();
+        showToast("Starting balance set. New transactions will update it automatically.");
+      });
+
+      // Startup completes any legacy migration, resets the form, and draws the initial screen.
+      async function initializeApp() {
+        if (legacySavedData) {
+          $("resetDataButton").disabled = true;
+          setMigrationLocked(true);
+          try {
+            data = await migrateLegacyData(legacySavedData);
+            legacySavedData = null;
+            if (saveData() === false) throw new Error("Could not persist migrated data.");
+            setMigrationLocked(false);
+            $("resetDataButton").disabled = false;
+            showToast("Existing data migrated to the INR balance format. Historical foreign rates use the available saved or current rate.", false);
+          } catch (error) {
+            console.error("Could not migrate saved balance data.", error);
+            migrationError = true;
+            $("resetDataButton").disabled = false;
+            showToast("Existing data could not be migrated because a reliable exchange rate was unavailable. Your saved data is unchanged; check your connection and reload, or reset the account.", true);
+          }
+        }
+        resetForm();
+        render();
+        if (migrationError) setMigrationLocked(true);
+      }
+      initializeApp();
+    }());
+  </script>
+</body>
+</html>
